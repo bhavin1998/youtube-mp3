@@ -42,4 +42,7 @@ next-env.d.ts
 
 /src/generated/prisma
 
+# deployment notes with credentials
+DEPLOY_HOSTINGER.txt
+
 public/downloads
