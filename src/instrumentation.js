@@ -10,17 +10,25 @@ export async function register() {
   const schedule = process.env.CRON_SCHEDULE ?? "*/5 * * * *";
 
   cron.schedule(schedule, async () => {
-    const added = await enqueuePendingJobs();
-    if (added > 0) {
-      console.log(`[cron] Enqueued ${added} pending job(s)`);
+    try {
+      const added = await enqueuePendingJobs();
+      if (added > 0) {
+        console.log(`[cron] Enqueued ${added} pending job(s)`);
+      }
+    } catch (err) {
+      console.error("[cron] Failed to process cron queue scan:", err);
     }
   });
 
   console.log(`[cron] Bulk queue scanner started — schedule: "${schedule}"`);
 
   // Also pick up any pending jobs left over from before server restart
-  const added = await enqueuePendingJobs();
-  if (added > 0) {
-    console.log(`[cron] Recovered ${added} pending job(s) from DB on startup`);
+  try {
+    const added = await enqueuePendingJobs();
+    if (added > 0) {
+      console.log(`[cron] Recovered ${added} pending job(s) from DB on startup`);
+    }
+  } catch (err) {
+    console.error("[cron] Failed to scan pending jobs on startup. Database might not be migrated yet:", err);
   }
 }
