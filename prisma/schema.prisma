@@ -10,3 +10,14 @@ generator client {
 datasource db {
   provider = "mysql"
 }
+
+model DownloadJob {
+  id        Int      @id @default(autoincrement())
+  url       String   @db.Text
+  title     String?
+  status    String   @default("pending")
+  filePath  String?
+  error     String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
