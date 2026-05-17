@@ -2,6 +2,11 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
+  // Prepend project's bin directory to PATH so local/static yt-dlp, ffmpeg, ffprobe binaries are resolved
+  const path = await import("path");
+  const binDir = path.join(process.cwd(), "bin");
+  process.env.PATH = `${binDir}${path.delimiter}${process.env.PATH}`;
+
   const { default: cron } = await import("node-cron");
   const { enqueuePendingJobs } = await import("./lib/queue");
 
