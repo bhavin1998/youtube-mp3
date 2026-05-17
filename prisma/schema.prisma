@@ -20,4 +20,6 @@ model DownloadJob {
   error     String?  @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@map("downloadjob")
 }

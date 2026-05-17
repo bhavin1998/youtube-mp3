@@ -46,3 +46,5 @@ next-env.d.ts
 DEPLOY_HOSTINGER.txt
 
 public/downloads
+ssh_cred
+ssh_cred.txt
