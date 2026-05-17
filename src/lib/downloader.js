@@ -42,7 +42,15 @@ export function killJob(jobId) {
   return true;
 }
 
+export async function expandPlaylist(url) {
+  const out = await run(["--flat-playlist", "--print", "url", url], null);
+  return out.trim().split("\n").filter(Boolean);
+}
+
 export async function processJob(jobId) {
+  const current = await prisma.downloadJob.findUnique({ where: { id: jobId } });
+  if (!current || current.status === "cancelled") return;
+
   await prisma.downloadJob.update({
     where: { id: jobId },
     data: { status: "processing" },

@@ -72,6 +72,12 @@
   font-size: 0.9rem;
 }
 
+.playlistInfo {
+  color: #22c55e;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
 .sectionTitle {
   font-size: 1.1rem;
   font-weight: 600;
@@ -175,6 +181,31 @@
 }
 
 .cancelButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.deleteButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border-radius: 6px;
+  border: 1px solid #555;
+  background: transparent;
+  color: #aaa;
+  cursor: pointer;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.deleteButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }

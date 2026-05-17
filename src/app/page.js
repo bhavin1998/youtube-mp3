@@ -19,7 +19,8 @@ const STATUS_COLOR = {
   cancelled: "#6b7280",
 };
 
-const CANCELLABLE = new Set(["pending", "processing"]);
+const CANCELLABLE = new Set(["pending"]);
+const DELETABLE = new Set(["processing", "done"]);
 
 export default function Home() {
   const [url, setUrl] = useState("");
@@ -27,6 +28,7 @@ export default function Home() {
   const [queueStatus, setQueueStatus] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [playlistInfo, setPlaylistInfo] = useState("");
   const [cancelling, setCancelling] = useState(new Set());
 
   async function fetchJobs() {
@@ -49,6 +51,7 @@ export default function Home() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    setPlaylistInfo("");
     setSubmitting(true);
     try {
       const res = await fetch("/api/jobs", {
@@ -61,7 +64,12 @@ export default function Home() {
         setError(data.error || "Failed to submit job");
       } else {
         setUrl("");
-        setJobs((prev) => [data, ...prev]);
+        if (data.playlist) {
+          setPlaylistInfo(`Queued ${data.count} videos from playlist`);
+          setJobs((prev) => [...data.jobs, ...prev]);
+        } else {
+          setJobs((prev) => [data, ...prev]);
+        }
         fetchJobs();
       }
     } catch {
@@ -76,8 +84,28 @@ export default function Home() {
     try {
       const res = await fetch(`/api/jobs/${jobId}`, { method: "DELETE" });
       if (res.ok) {
-        const updated = await res.json();
-        setJobs((prev) => prev.map((j) => (j.id === jobId ? updated : j)));
+        const data = await res.json();
+        if (data.deleted) {
+          setJobs((prev) => prev.filter((j) => j.id !== jobId));
+        } else {
+          setJobs((prev) => prev.map((j) => (j.id === jobId ? data : j)));
+        }
+      }
+    } finally {
+      setCancelling((prev) => {
+        const next = new Set(prev);
+        next.delete(jobId);
+        return next;
+      });
+    }
+  }
+
+  async function handleDelete(jobId) {
+    setCancelling((prev) => new Set(prev).add(jobId));
+    try {
+      const res = await fetch(`/api/jobs/${jobId}?hard=1`, { method: "DELETE" });
+      if (res.ok) {
+        setJobs((prev) => prev.filter((j) => j.id !== jobId));
       }
     } finally {
       setCancelling((prev) => {
@@ -108,6 +136,7 @@ export default function Home() {
         </form>
 
         {error && <p className={styles.error}>{error}</p>}
+        {playlistInfo && <p className={styles.playlistInfo}>{playlistInfo}</p>}
 
         {queueStatus && (
           <div className={styles.queueBar}>
@@ -159,6 +188,24 @@ export default function Home() {
                       disabled={cancelling.has(job.id)}
                     >
                       {cancelling.has(job.id) ? "..." : "Cancel"}
+                    </button>
+                  )}
+
+                  {DELETABLE.has(job.status) && (
+                    <button
+                      className={styles.deleteButton}
+                      onClick={() => handleDelete(job.id)}
+                      disabled={cancelling.has(job.id)}
+                      title="Delete"
+                    >
+                      {cancelling.has(job.id) ? "..." : (
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                          <path d="M10 11v6M14 11v6" />
+                          <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
+                        </svg>
+                      )}
                     </button>
                   )}
 
