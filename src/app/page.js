@@ -34,8 +34,8 @@ export default function Home() {
   async function fetchJobs() {
     try {
       const [jobsRes, queueRes] = await Promise.all([
-        fetch("/api/jobs"),
-        fetch("/api/queue/status"),
+        fetch("/api-mp3/jobs"),
+        fetch("/api-mp3/queue/status"),
       ]);
       if (jobsRes.ok) setJobs(await jobsRes.json());
       if (queueRes.ok) setQueueStatus(await queueRes.json());
@@ -54,7 +54,7 @@ export default function Home() {
     setPlaylistInfo("");
     setSubmitting(true);
     try {
-      const res = await fetch("/api/jobs", {
+      const res = await fetch("/api-mp3/jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url }),
@@ -82,7 +82,7 @@ export default function Home() {
   async function handleCancel(jobId) {
     setCancelling((prev) => new Set(prev).add(jobId));
     try {
-      const res = await fetch(`/api/jobs/${jobId}`, { method: "DELETE" });
+      const res = await fetch(`/api-mp3/jobs/${jobId}`, { method: "DELETE" });
       if (res.ok) {
         const data = await res.json();
         if (data.deleted) {
@@ -103,7 +103,7 @@ export default function Home() {
   async function handleDelete(jobId) {
     setCancelling((prev) => new Set(prev).add(jobId));
     try {
-      const res = await fetch(`/api/jobs/${jobId}?hard=1`, { method: "DELETE" });
+      const res = await fetch(`/api-mp3/jobs/${jobId}?hard=1`, { method: "DELETE" });
       if (res.ok) {
         setJobs((prev) => prev.filter((j) => j.id !== jobId));
       }
