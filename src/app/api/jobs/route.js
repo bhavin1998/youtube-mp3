@@ -3,13 +3,57 @@ import { prisma } from "@/lib/prisma";
 import { enqueue } from "@/lib/queue";
 import { expandPlaylist } from "@/lib/downloader";
 
-export async function GET() {
+
+const PAGE_SIZE = 20;
+
+const VALID_STATUSES = new Set(["pending", "processing", "done", "failed", "cancelled"]);
+
+export async function GET(request) {
   try {
-    const jobs = await prisma.downloadJob.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 50,
+    const { searchParams } = new URL(request.url);
+    const page = Math.max(1, Number(searchParams.get("page") || 1));
+    const pageSize = Math.min(100, Math.max(1, Number(searchParams.get("pageSize") || PAGE_SIZE)));
+    const status = searchParams.get("status") || undefined;
+
+    const where = status && VALID_STATUSES.has(status) ? { status } : {};
+
+    const [jobs, total] = await Promise.all([
+      prisma.downloadJob.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      prisma.downloadJob.count({ where }),
+    ]);
+
+    return NextResponse.json({ jobs, total, page, pageSize });
+  } catch (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+
+export async function PATCH() {
+  try {
+    const failed = await prisma.downloadJob.findMany({
+      where: { status: "failed" },
+      select: { id: true },
     });
-    return NextResponse.json(jobs);
+
+    if (failed.length === 0) {
+      return NextResponse.json({ retried: 0 });
+    }
+
+    const ids = failed.map((j) => j.id);
+
+    await prisma.downloadJob.updateMany({
+      where: { id: { in: ids } },
+      data: { status: "pending", error: null, filePath: null },
+    });
+
+    after(() => ids.forEach((id) => enqueue(id)));
+
+    return NextResponse.json({ retried: ids.length });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

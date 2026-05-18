@@ -1,0 +1,11 @@
+IP: [IP_ADDRESS]
+port: 65002
+username: u657679211
+password: bh@VIN9726998291
+
+
+Log in to SSH:
+ssh -p 65002 u657679211@82.112.228.6
+
+Website: https://saddlebrown-tapir-958307.hostingersite.com/
+Test youtube link: https://youtu.be/2zaMSW0HPYw?si=ZxoA4Xsu-Qx6qCoq

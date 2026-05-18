@@ -94,9 +94,111 @@
   gap: 0.75rem;
 }
 
+.jobList {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.filterRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.filterTabs {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.tab {
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: transparent;
+  color: #888;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.tab:hover {
+  background: #2a2a2a;
+  color: #ededed;
+}
+
+.tabActive {
+  background: #ff4444;
+  border-color: #ff4444;
+  color: #fff;
+}
+
+.retryAllBtn {
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid #f59e0b;
+  background: transparent;
+  color: #f59e0b;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.retryAllBtn:hover:not(:disabled) {
+  background: #f59e0b;
+  color: #000;
+}
+
+.retryAllBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.logBtn {
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: transparent;
+  color: #888;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.logBtn:hover {
+  background: #2a2a2a;
+  color: #ededed;
+}
+
+.jobCount {
+  font-size: 0.8rem;
+  color: #555;
+  margin: 0 0 0.75rem;
+}
+
+.emptyState {
+  color: #444;
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 3rem 0;
+  margin: 0;
+}
+
 .jobItem {
   background: #1a1a1a;
   border: 1px solid #2a2a2a;
+  border-left: 4px solid #555;
   border-radius: 8px;
   padding: 0.875rem 1rem;
   display: flex;
@@ -105,12 +207,36 @@
   flex-wrap: wrap;
 }
 
+.jobId {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #555;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 2.5rem;
+  text-align: right;
+}
+
 .jobInfo {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
+}
+
+.jobMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.jobActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
 }
 
 .jobUrl {
@@ -185,6 +311,29 @@
   cursor: not-allowed;
 }
 
+.retryButton {
+  padding: 0.25rem 0.625rem;
+  border-radius: 6px;
+  border: 1px solid #f59e0b;
+  background: transparent;
+  color: #f59e0b;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.retryButton:hover:not(:disabled) {
+  background: #f59e0b;
+  color: #000;
+}
+
+.retryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .deleteButton {
   display: flex;
   align-items: center;
@@ -233,8 +382,50 @@
   margin: 0.5rem 0 0;
 }
 
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #2a2a2a;
+}
+
+.pageBtn {
+  padding: 0.35rem 0.875rem;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: transparent;
+  color: #aaa;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.pageBtn:hover:not(:disabled) {
+  background: #2a2a2a;
+  color: #ededed;
+}
+
+.pageBtn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.pageInfo {
+  font-size: 0.85rem;
+  color: #555;
+  min-width: 100px;
+  text-align: center;
+}
+
 @media (max-width: 500px) {
   .form {
     flex-direction: column;
+  }
+  .filterRow {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

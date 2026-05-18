@@ -1,6 +1,20 @@
 import { spawn } from "child_process";
+import fs from "fs/promises";
 import path from "path";
 import { prisma } from "./prisma";
+
+const LOG_DIR = path.join(process.cwd(), "logs");
+
+async function writeFailedLog(jobId, url, errorMsg) {
+  try {
+    await fs.mkdir(LOG_DIR, { recursive: true });
+    const timestamp = new Date().toISOString();
+    const entry = `\n# Failed at ${timestamp} — Job #${jobId}\nURL: ${url}\nError: ${errorMsg ?? "Unknown error"}\n`;
+    await fs.appendFile(path.join(LOG_DIR, "failed_jobs.txt"), entry, "utf-8");
+  } catch {
+    // log write failure must not crash the job processor
+  }
+}
 
 const OUTPUT_DIR = path.join(process.cwd(), "public", "downloads");
 const YT_DLP = process.env.YT_DLP_PATH ?? "yt-dlp";
@@ -60,7 +74,7 @@ export async function processJob(jobId) {
     const job = await prisma.downloadJob.findUnique({ where: { id: jobId } });
 
     // Fetch title
-    const titleOut = await run(["--print", "title", "--no-playlist", job.url], jobId);
+    const titleOut = await run(["--print", "title", "--no-playlist", "--js-runtimes", "node", job.url], jobId);
     const title = titleOut.trim();
     await prisma.downloadJob.update({ where: { id: jobId }, data: { title } });
 
@@ -72,25 +86,19 @@ export async function processJob(jobId) {
         "--audio-format", "mp3",
         "--audio-quality", "0",
         "--no-playlist",
+        "--no-part",
+        "--js-runtimes", "node",
         "--output", outputTemplate,
         job.url,
       ],
       jobId
     );
 
-    // Resolve final filename
-    const fileOut = await run(
-      [
-        "--print", "filename",
-        "--extract-audio",
-        "--audio-format", "mp3",
-        "--no-playlist",
-        "--output", outputTemplate,
-        job.url,
-      ],
-      null // read-only, don't track
-    );
-    const relativePath = "/downloads/" + path.basename(fileOut.trim());
+    // Resolve final filename by scanning output dir (avoids re-invoking yt-dlp on locked file)
+    const files = await fs.readdir(OUTPUT_DIR);
+    const mp3File = files.find((f) => f.startsWith(`${jobId}_`) && f.endsWith(".mp3"));
+    if (!mp3File) throw new Error("Downloaded MP3 file not found after conversion");
+    const relativePath = "/downloads/" + mp3File;
 
     await prisma.downloadJob.update({
       where: { id: jobId },
@@ -104,6 +112,7 @@ export async function processJob(jobId) {
         where: { id: jobId },
         data: { status: "failed", error: err.message?.slice(0, 500) ?? "Unknown error" },
       });
+      await writeFailedLog(jobId, current?.url ?? "unknown", err.message);
     }
   }
 }

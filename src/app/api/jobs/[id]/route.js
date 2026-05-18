@@ -1,8 +1,38 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { killJob } from "@/lib/downloader";
+import { enqueue } from "@/lib/queue";
 import fs from "fs/promises";
 import path from "path";
+
+export async function PATCH(request, { params: paramsPromise }) {
+  const { id: rawId } = await paramsPromise;
+  const id = Number(rawId);
+  if (isNaN(id)) {
+    return NextResponse.json({ error: "Invalid job ID" }, { status: 400 });
+  }
+
+  try {
+    const job = await prisma.downloadJob.findUnique({ where: { id } });
+    if (!job) {
+      return NextResponse.json({ error: "Job not found" }, { status: 404 });
+    }
+    if (job.status !== "failed" && job.status !== "cancelled") {
+      return NextResponse.json({ error: `Cannot retry job with status: ${job.status}` }, { status: 409 });
+    }
+
+    const updated = await prisma.downloadJob.update({
+      where: { id },
+      data: { status: "pending", error: null, filePath: null },
+    });
+
+    after(() => enqueue(id));
+
+    return NextResponse.json(updated);
+  } catch (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
 
 export async function DELETE(request, { params: paramsPromise }) {
   const { id: rawId } = await paramsPromise;
